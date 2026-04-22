@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a2e">
+<title>Hello Panda</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="image/webp" href="favicon.webp">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<script>
+// Early theme bootstrap — runs before CSS/body paint to prevent flash
+(function(){
+  var t = localStorage.getItem('hp_theme');
+  if(t !== 'light' && t !== 'dark'){
+    t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
+<style>
+/* === DUAL THEME SYSTEM === */
+:root{--r:14px;--r2:20px}
+/* DARK MODE (night) — original v7 palette preserved */
+[data-theme="dark"]{
+  --bg:#0f0f1a;--bg2:#1a1a2e;--bg3:#252540;--bg4:#2d2d4a;
+  --text:#e8e6f0;--text2:#a8a6b8;--text3:#6e6d80;
+  --accent:#ff6b9d;--accent2:#c084fc;--accent3:#67e8f9;--accent4:#4ade80;
+  --kr:#ff9a56;--jp:#67b8ff;--gold:#fbbf24;
+  --card:rgba(30,30,52,0.85);
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.08);--border3:rgba(255,255,255,0.04);--border4:rgba(255,255,255,0.1);
+  --shadow:0 4px 20px rgba(0,0,0,0.3);
+  --lang-chip-text:#1a1a2e;
+  --scrim:rgba(0,0,0,0.5);
+}
+/* LIGHT MODE (day) — warm cream, refined accents, color-coded clarity */
+[data-theme="light"]{
+  --bg:#FFF8F0;--bg2:#FFFFFF;--bg3:#FDF4E7;--bg4:#F5E8D0;
+  --text:#1A1A2E;--text2:#5A5668;--text3:#8B8798;
+  --accent:#E85A89;--accent2:#A855F7;--accent3:#0EA5E9;--accent4:#22C55E;
+  --kr:#FF6B6B;--jp:#3B5FA8;--gold:#F59E0B;
+  --card:rgba(255,255,255,0.95);
+  --border:rgba(26,26,46,0.08);--border2:rgba(26,26,46,0.1);--border3:rgba(26,26,46,0.06);--border4:rgba(26,26,46,0.12);
+  --shadow:0 4px 20px rgba(180,140,90,0.12);
+  --lang-chip-text:#FFFFFF;
+  --scrim:rgba(26,26,46,0.3);
+}
+html{transition:background-color .35s ease,color .35s ease}
+body,header,nav,main,.card,.chapter-card,.stat-card,.quiz-opt,.sb-word,.cloze-blank,.cloze-opt,.shadow-card,.speed-btn,.fc-front,.fc-back,.video-card,.video-thumb,.write-canvas,.tip-box,.vcat-item,.listen-btn,.back-btn,.lang-toggle,.step-dot,.xp-bar,.sb-slots,.quiz-q,.yt-container,.fc-card{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+.kana,.jp-text{font-family:'Noto Sans JP','Nunito',sans-serif}
+.kr-text{font-family:'Noto Sans KR','Nunito',sans-serif}
+header{background:var(--bg2);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:relative;z-index:100;flex-shrink:0}
+header h1{font-size:18px;font-weight:800;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-right{display:flex;gap:8px;align-items:center}
+.lang-toggle{display:flex;background:var(--bg3);border-radius:20px;overflow:hidden}
+.lang-btn{padding:6px 14px;font-size:12px;font-weight:700;border:none;cursor:pointer;background:none;color:var(--text3);transition:all .2s}
+.lang-btn.active-kr{background:var(--kr);color:#1a1a2e}
+.lang-btn.active-jp{background:var(--jp);color:#1a1a2e}
+#installBtn{display:none;background:var(--accent4);color:#1a1a2e;border:none;padding:6px 12px;border-radius:16px;font-size:11px;font-weight:700;cursor:pointer}
+main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.page{display:none;padding:16px;padding-bottom:90px;animation:fadeUp .3s ease}
+.page.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+nav{background:var(--bg2);display:flex;justify-content:space-around;padding:8px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--border);flex-shrink:0;position:relative;z-index:100}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 8px;border:none;background:none;color:var(--text3);cursor:pointer;font-size:10px;font-weight:600;transition:all .2s;min-width:56px}
+.nav-item svg{width:22px;height:22px;transition:all .2s}
+.nav-item.active{color:var(--accent)}
+.nav-item.active svg{stroke:var(--accent)}
+.card{background:var(--card);border-radius:var(--r2);padding:20px;margin-bottom:14px;border:1px solid var(--border);backdrop-filter:blur(10px);transition:transform .15s}
+.card:active{transform:scale(0.98)}
+.section-title{font-size:15px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.badge{font-size:10px;padding:3px 10px;border-radius:12px;font-weight:700}
+.badge-beginner{background:var(--accent4);color:#1a1a2e}
+.badge-intermediate{background:var(--gold);color:#1a1a2e}
+.badge-advanced{background:var(--accent);color:#fff}
+.panda-home{text-align:center;padding:24px 0}
+.panda-home svg{width:140px;height:140px;margin:0 auto 8px}
+.panda-level{font-size:13px;color:var(--accent2);font-weight:700}
+.panda-xp{font-size:22px;font-weight:800;margin:4px 0}
+.xp-bar{width:80%;max-width:240px;height:6px;background:var(--bg3);border-radius:3px;margin:8px auto;overflow:hidden}
+.xp-fill{height:100%;border-radius:3px;transition:width .5s ease;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.stat-card{background:var(--bg3);border-radius:var(--r);padding:14px;text-align:center}
+.stat-num{font-size:24px;font-weight:800}
+.stat-label{font-size:11px;color:var(--text2);margin-top:2px}
+.chapter-card{display:flex;align-items:center;gap:14px;padding:16px;background:var(--bg3);border-radius:var(--r);margin-bottom:10px;cursor:pointer;border:1px solid var(--border3);transition:all .2s}
+.chapter-card:active{transform:scale(0.98);background:var(--bg4)}
+.ch-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ch-info{flex:1}
+.ch-title{font-size:14px;font-weight:700}
+.ch-sub{font-size:11px;color:var(--text2);margin-top:2px}
+.ch-arrow{color:var(--text3);font-size:18px}
+.lesson-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.back-btn{width:36px;height:36px;border-radius:10px;background:var(--bg3);border:none;color:var(--text);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.lesson-title{font-size:16px;font-weight:800;flex:1}
+.step-indicator{font-size:11px;color:var(--text2);font-weight:600}
+.step-dots{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}
+.step-dot{width:8px;height:8px;border-radius:4px;background:var(--bg4);transition:all .3s}
+.step-dot.active{background:var(--accent);width:20px}
+.step-dot.done{background:var(--accent4)}
+.lesson-content{min-height:200px}
+.lesson-nav{display:flex;gap:10px;margin-top:20px;padding-bottom:20px}
+.lesson-nav button{flex:1;padding:14px;border-radius:var(--r);font-size:14px;font-weight:700;border:none;cursor:pointer;transition:all .2s}
+.btn-prev{background:var(--bg3);color:var(--text)}
+.btn-next{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
+.btn-next:active{transform:scale(0.97)}
+.vocab-table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13px}
+.vocab-table th{background:var(--bg4);padding:8px 10px;text-align:left;font-weight:700;font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px}
+.vocab-table td{padding:8px 10px;border-bottom:1px solid var(--border3)}
+.vocab-table tr:last-child td{border:none}
+.romanization{color:var(--text2);font-size:11px}
+.quiz-q{background:var(--bg3);border-radius:var(--r);padding:16px;margin-bottom:10px}
+.quiz-q .q-text{font-size:14px;font-weight:700;margin-bottom:10px}
+.quiz-opts{display:flex;flex-direction:column;gap:6px}
+.quiz-opt{padding:12px 14px;border-radius:10px;background:var(--bg4);border:2px solid transparent;cursor:pointer;font-size:13px;transition:all .15s;text-align:left}
+.quiz-opt:active{transform:scale(0.98)}
+.quiz-opt.correct{border-color:var(--accent4);background:rgba(74,222,128,0.1)}
+.quiz-opt.wrong{border-color:var(--accent);background:rgba(255,107,157,0.1)}
+.quiz-opt.selected{border-color:var(--accent2)}
+.sb-container{margin:12px 0}
+.sb-prompt{font-size:14px;font-weight:700;margin-bottom:8px}
+.sb-slots{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:12px;background:var(--bg4);border-radius:var(--r);margin-bottom:10px;border:2px dashed var(--border4)}
+.sb-bank{display:flex;flex-wrap:wrap;gap:6px}
+.sb-word{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;user-select:none}
+.sb-word.in-bank{background:var(--bg3);color:var(--text);border:1px solid var(--border2)}
+.sb-word.in-slot{background:var(--accent2);color:#fff}
+.sb-word:active{transform:scale(0.93)}
+.sb-check{padding:12px 24px;border-radius:var(--r);background:var(--accent2);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;margin-top:8px}
+.sb-result{margin-top:8px;padding:10px;border-radius:8px;font-size:13px;font-weight:600}
+.sb-result.correct{background:rgba(74,222,128,0.15);color:var(--accent4)}
+.sb-result.wrong{background:rgba(255,107,157,0.15);color:var(--accent)}
+.cloze-text{font-size:15px;line-height:2;margin:12px 0}
+.cloze-blank{display:inline-block;min-width:60px;padding:4px 12px;margin:0 2px;border-bottom:2px solid var(--accent2);text-align:center;cursor:pointer;font-weight:700;transition:all .2s;border-radius:4px}
+.cloze-blank.filled{background:rgba(192,132,252,0.15);border-color:var(--accent2)}
+.cloze-blank.correct-blank{background:rgba(74,222,128,0.15);border-color:var(--accent4)}
+.cloze-blank.wrong-blank{background:rgba(255,107,157,0.15);border-color:var(--accent)}
+.cloze-options{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cloze-opt{padding:8px 14px;border-radius:8px;background:var(--bg3);font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border2);transition:all .15s}
+.cloze-opt:active{transform:scale(0.93)}
+.cloze-opt.used{opacity:.3;pointer-events:none}
+.shadow-card{background:var(--bg3);border-radius:var(--r);padding:16px;margin:8px 0}
+.shadow-text{font-size:18px;font-weight:700;margin-bottom:4px}
+.shadow-roman{font-size:12px;color:var(--text2);margin-bottom:4px}
+.shadow-eng{font-size:13px;color:var(--text3);margin-bottom:12px}
+.shadow-speeds{display:flex;gap:6px;flex-wrap:wrap}
+.speed-btn{padding:8px 14px;border-radius:8px;background:var(--bg4);border:none;color:var(--text);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s}
+.speed-btn:active{transform:scale(0.93);background:var(--accent2);color:#fff}
+.fc-container{perspective:1000px;margin:16px 0}
+.fc-card{width:100%;min-height:200px;position:relative;cursor:pointer;transform-style:preserve-3d;transition:transform .5s}
+.fc-card.flipped{transform:rotateY(180deg)}
+.fc-front,.fc-back{position:absolute;width:100%;min-height:200px;backface-visibility:hidden;border-radius:var(--r2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.fc-front{background:linear-gradient(135deg,var(--bg3),var(--bg4));border:1px solid var(--border)}
+.fc-back{background:linear-gradient(135deg,rgba(192,132,252,0.15),rgba(255,107,157,0.1));border:1px solid var(--accent2);transform:rotateY(180deg)}
+.fc-word{font-size:32px;font-weight:800}
+.fc-reading{font-size:14px;color:var(--text2);margin-top:6px}
+.fc-meaning{font-size:18px;font-weight:700;margin-top:8px}
+.fc-nav{display:flex;justify-content:center;gap:12px;margin-top:12px}
+.fc-nav button{padding:10px 20px;border-radius:10px;border:none;font-size:13px;font-weight:700;cursor:pointer}
+.fc-easy{background:var(--accent4);color:#1a1a2e}
+.fc-hard{background:var(--accent);color:#fff}
+.fc-skip{background:var(--bg3);color:var(--text)}
+.vcat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vcat-item{background:var(--bg3);border-radius:var(--r);padding:14px;cursor:pointer;text-align:center;transition:all .2s;border:1px solid var(--border3)}
+.vcat-item:active{transform:scale(0.96)}
+.vcat-icon{font-size:24px;margin-bottom:6px}
+.vcat-name{font-size:12px;font-weight:700}
+.vcat-count{font-size:10px;color:var(--text3)}
+.yt-container{border-radius:var(--r);overflow:hidden;margin:12px 0;background:var(--bg3);aspect-ratio:16/9}
+.yt-container iframe{width:100%;height:100%;border:none}
+.tip-box{padding:14px;border-radius:var(--r);margin:10px 0;font-size:13px;line-height:1.5}
+.tip-green{background:rgba(74,222,128,0.08);border-left:3px solid var(--accent4)}
+.tip-purple{background:rgba(192,132,252,0.08);border-left:3px solid var(--accent2)}
+.tip-orange{background:rgba(255,154,86,0.08);border-left:3px solid var(--kr)}
+.tip-blue{background:rgba(103,184,255,0.08);border-left:3px solid var(--jp)}
+.tip-pink{background:rgba(255,107,157,0.08);border-left:3px solid var(--accent)}
+.parse-row{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0;align-items:flex-end}
+.parse-unit{text-align:center;padding:4px 6px}
+.parse-word{font-size:16px;font-weight:700}
+.parse-label{font-size:9px;padding:2px 6px;border-radius:4px;margin-top:2px;display:inline-block;font-weight:700;text-transform:uppercase}
+.p-subj{background:rgba(255,107,157,0.2);color:var(--accent)}
+.p-verb{background:rgba(74,222,128,0.2);color:var(--accent4)}
+.p-obj{background:rgba(103,184,255,0.2);color:var(--accent3)}
+.p-part{background:rgba(192,132,252,0.2);color:var(--accent2)}
+.p-adj{background:rgba(251,191,36,0.2);color:var(--gold)}
+.p-adv{background:rgba(255,154,86,0.2);color:var(--kr)}
+.p-cop{background:rgba(160,160,180,0.2);color:var(--text2)}
+.listen-btn{display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:8px;background:var(--bg4);border:none;color:var(--text);font-size:12px;cursor:pointer;transition:all .15s}
+.listen-btn:active{background:var(--accent2);color:#fff}
+.video-card{display:flex;align-items:center;gap:12px;padding:14px;background:var(--bg3);border-radius:var(--r);margin-bottom:8px;cursor:pointer;border:1px solid var(--border3);transition:all .2s}
+.video-card:active{transform:scale(0.98)}
+.video-thumb{width:80px;height:50px;border-radius:8px;background:var(--bg4);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden}
+.video-thumb img{width:100%;height:100%;object-fit:cover}
+.video-info{flex:1}
+.video-title{font-size:13px;font-weight:700}
+.video-meta{font-size:11px;color:var(--text2);margin-top:2px}
+.video-play{color:var(--text3);font-size:16px}
+.write-canvas{width:100%;height:180px;background:var(--bg3);border-radius:var(--r);border:1px solid var(--border);touch-action:none;cursor:crosshair}
+main::-webkit-scrollbar{width:4px}
+main::-webkit-scrollbar-track{background:transparent}
+main::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+ruby{font-weight:700}
+rt{font-size:.6em;font-weight:400;color:var(--accent3)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.loading-spinner{text-align:center;padding:40px;color:var(--text2)}
+.loading-spinner::after{content:'';display:block;width:32px;height:32px;margin:12px auto;border:3px solid var(--bg4);border-top-color:var(--accent2);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* === THEME TOGGLE === */
+.theme-toggle{width:34px;height:34px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all .3s ease;padding:0;position:relative;overflow:hidden}
+.theme-toggle:active{transform:scale(0.9)}
+.theme-toggle svg{width:18px;height:18px;transition:transform .5s cubic-bezier(0.4,0,0.2,1)}
+.theme-toggle:active svg{transform:rotate(180deg) scale(0.8)}
+[data-theme="light"] .theme-toggle{background:var(--bg3);color:var(--gold)}
+[data-theme="dark"] .theme-toggle{background:var(--bg3);color:var(--accent3)}
+
+/* Light-mode card polish: add soft shadows to elevate cards on cream */
+[data-theme="light"] .card{box-shadow:var(--shadow)}
+[data-theme="light"] .chapter-card{box-shadow:0 2px 8px rgba(180,140,90,0.08)}
+[data-theme="light"] .stat-card{box-shadow:0 2px 8px rgba(180,140,90,0.06)}
+[data-theme="light"] .video-card,[data-theme="light"] .shadow-card{box-shadow:0 2px 8px rgba(180,140,90,0.08)}
+[data-theme="light"] header{box-shadow:0 1px 3px rgba(180,140,90,0.08)}
+[data-theme="light"] nav{box-shadow:0 -1px 3px rgba(180,140,90,0.08)}
+[data-theme="light"] .fc-front{background:linear-gradient(135deg,#FFFFFF,#FDF4E7);box-shadow:0 8px 24px rgba(180,140,90,0.15)}
+[data-theme="light"] .fc-back{background:linear-gradient(135deg,rgba(168,85,247,0.08),rgba(232,90,137,0.06));box-shadow:0 8px 24px rgba(168,85,247,0.15)}
+[data-theme="light"] header h1{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+
+/* === LISTENING QUIZ (new redesign) === */
+.lq-hub{display:flex;flex-direction:column;gap:10px}
+.lq-card{background:var(--bg3);border-radius:var(--r);padding:16px;cursor:pointer;border:1px solid var(--border3);display:flex;align-items:center;gap:14px;transition:all .2s}
+.lq-card:active{transform:scale(0.98)}
+.lq-card-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;background:linear-gradient(135deg,var(--accent2),var(--accent3));color:#fff}
+.lq-card-info{flex:1;min-width:0}
+.lq-card-title{font-size:14px;font-weight:800;margin-bottom:2px}
+.lq-card-sub{font-size:11px;color:var(--text2)}
+.lq-card-meta{font-size:10px;color:var(--text3);margin-top:4px;display:flex;gap:8px}
+.lq-player{background:var(--bg3);border-radius:var(--r2);padding:16px;margin-bottom:14px;border:1px solid var(--border)}
+.lq-progress{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:11px;color:var(--text2);font-weight:700}
+.lq-progress-bar{flex:1;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.lq-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent3));transition:width .4s ease;border-radius:2px}
+.lq-video{border-radius:var(--r);overflow:hidden;background:#000;aspect-ratio:16/9;margin-bottom:14px;border:1px solid var(--border)}
+.lq-video iframe{width:100%;height:100%;border:none;display:block}
+.lq-question{font-size:15px;font-weight:800;line-height:1.4;margin-bottom:14px;padding:0 2px}
+.lq-options{display:flex;flex-direction:column;gap:8px}
+.lq-option{padding:14px 16px;border-radius:12px;background:var(--bg4);border:2px solid transparent;cursor:pointer;font-size:13px;font-weight:600;text-align:left;transition:all .2s;display:flex;align-items:center;gap:10px;color:var(--text)}
+.lq-option:active{transform:scale(0.98)}
+.lq-option-letter{width:24px;height:24px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;color:var(--text2)}
+.lq-option.correct{border-color:var(--accent4);background:rgba(34,197,94,0.12)}
+[data-theme="dark"] .lq-option.correct{background:rgba(74,222,128,0.12)}
+.lq-option.correct .lq-option-letter{background:var(--accent4);color:#fff}
+.lq-option.wrong{border-color:var(--accent);background:rgba(232,90,137,0.12)}
+[data-theme="dark"] .lq-option.wrong{background:rgba(255,107,157,0.12)}
+.lq-option.wrong .lq-option-letter{background:var(--accent);color:#fff}
+.lq-option.disabled{opacity:.55;pointer-events:none}
+.lq-feedback{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:13px;line-height:1.5;font-weight:600;animation:fadeUp .3s ease}
+.lq-feedback.correct{background:rgba(34,197,94,0.1);border-left:3px solid var(--accent4);color:var(--text)}
+.lq-feedback.wrong{background:rgba(232,90,137,0.1);border-left:3px solid var(--accent);color:var(--text)}
+.lq-actions{display:flex;gap:8px;margin-top:14px}
+.lq-hint-btn{padding:10px 14px;border-radius:10px;background:var(--bg4);border:1px solid var(--border2);color:var(--text);font-size:12px;font-weight:700;cursor:pointer;flex:1}
+.lq-hint-btn:active{transform:scale(0.97)}
+.lq-next-btn{padding:10px 18px;border-radius:10px;background:linear-gradient(135deg,var(--accent2),var(--accent3));color:#fff;border:none;font-size:12px;font-weight:800;cursor:pointer;flex:1;box-shadow:0 2px 8px rgba(168,85,247,0.25)}
+.lq-next-btn:active{transform:scale(0.97)}
+.lq-hint-box{margin-top:10px;padding:10px 12px;border-radius:10px;background:rgba(251,191,36,0.1);border-left:3px solid var(--gold);font-size:12px;line-height:1.5;color:var(--text);animation:fadeUp .3s ease}
+.lq-complete{text-align:center;padding:32px 20px}
+.lq-complete-emoji{font-size:56px;margin-bottom:12px;animation:pulse 1.8s ease-in-out infinite}
+.lq-complete-title{font-size:20px;font-weight:800;margin-bottom:6px}
+.lq-complete-score{font-size:14px;color:var(--text2);margin-bottom:18px}
+.lq-complete-stars{display:flex;justify-content:center;gap:4px;margin-bottom:18px;font-size:28px}
+.lq-complete-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.lq-complete-actions button{padding:12px 20px;border-radius:12px;font-size:13px;font-weight:800;border:none;cursor:pointer}
+.lq-retry{background:var(--bg3);color:var(--text);border:1px solid var(--border2) !important}
+.lq-back{background:linear-gradient(135deg,var(--accent2),var(--accent3));color:#fff}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Hello Panda</h1>
+  <div class="header-right">
+    <button id="installBtn" onclick="installApp()">Install App</button>
+    <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle theme">
+      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></svg>
+    </button>
+    <div class="lang-toggle">
+      <button class="lang-btn active-kr" id="krBtn" onclick="setLang('kr')">한국어</button>
+      <button class="lang-btn" id="jpBtn" onclick="setLang('jp')">日本語</button>
+    </div>
+  </div>
+</header>
+
+<main id="mainContent"><div class="loading-spinner">Loading Hello Panda...</div></main>
+
+<nav>
+  <button class="nav-item active" onclick="showPage('home')" id="nav-home">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-4 0a1 1 0 01-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 01-1 1"/></svg>
+    <span>Home</span>
+  </button>
+  <button class="nav-item" onclick="showPage('practice')" id="nav-practice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>
+    <span>Practice</span>
+  </button>
+  <button class="nav-item" onclick="showPage('listening')" id="nav-listening">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707A1 1 0 0112 5.586v12.828a1 1 0 01-1.707.707L5.586 15z"/></svg>
+    <span>Listen</span>
+  </button>
+  <button class="nav-item" onclick="showPage('vocab')" id="nav-vocab">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+    <span>Vocab</span>
+  </button>
+  <button class="nav-item" onclick="showPage('srs')" id="nav-srs">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+    <span>SRS</span>
+  </button>
+</nav>
+
+<script>
+// ============================================================
+// HELLO PANDA v7 — MULTI-FILE APP ENGINE
+// All content data is loaded from /data/*.js files on demand
+// ============================================================
+
+// === GLOBAL DATA REGISTRIES (populated by data files) ===
+window.HP = {
+  krChapters: [], jpChapters: [],
+  vocab: {kr:{}, jp:{}},
+  videos: {}
+};
+// Data loading tracker
+const loadedScripts = {};
+
+// === STATE ===
+let LANG = localStorage.getItem('hp_lang') || 'kr';
+let XP = parseInt(localStorage.getItem('hp_xp')) || 0;
+let currentPage = 'home';
+let currentLesson = null;
+let currentStep = 0;
+let SB_DATA = {};
+let CZ_DATA = {};
+let fcDeck = [];
+let fcIndex = 0;
+let fcFlipped = false;
+let srsCards = JSON.parse(localStorage.getItem('hp_srs') || '[]');
+let completedLessons = JSON.parse(localStorage.getItem('hp_completed') || '[]');
+let lqProgress = JSON.parse(localStorage.getItem('hp_lq_progress') || '{}'); // {quizId: {best, attempts}}
+
+// === THEME SYSTEM ===
+const SUN_SVG = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
+const MOON_SVG = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+function getInitialTheme(){
+  const saved = localStorage.getItem('hp_theme');
+  if(saved === 'light' || saved === 'dark') return saved;
+  return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'light' : 'dark';
+}
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('hp_theme', theme);
+  const icon = document.getElementById('themeIcon');
+  if(icon) icon.innerHTML = theme === 'dark' ? SUN_SVG : MOON_SVG;
+  // Update mobile browser chrome
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', theme === 'dark' ? '#1a1a2e' : '#FFF8F0');
+}
+function toggleTheme(){
+  const current = document.documentElement.getAttribute('data-theme') || 'dark';
+  applyTheme(current === 'dark' ? 'light' : 'dark');
+}
+// Apply theme ASAP to prevent flash
+applyTheme(getInitialTheme());
+
+// === DYNAMIC SCRIPT LOADER ===
+function loadData(file){
+  return new Promise((resolve, reject) => {
+    if(loadedScripts[file]){ resolve(); return; }
+    const s = document.createElement('script');
+    s.src = 'data/' + file;
+    s.onload = () => { loadedScripts[file] = true; resolve(); };
+    s.onerror = () => reject(new Error('Failed to load: ' + file));
+    document.head.appendChild(s);
+  });
+}
+// Load essential data for a page
+async function ensureData(page){
+  try{
+    if(page === 'home' || page === 'practice'){
+      // Load chapter metadata for current language
+      if(LANG==='kr' && HP.krChapters.length===0){
+        await loadData('kr-ch1.js');
+        await loadData('kr-ch2.js');
+        await loadData('kr-ch3.js');
+      }
+      if(LANG==='jp' && HP.jpChapters.length===0){
+        await loadData('jp-ch1.js');
+        await loadData('jp-ch2.js');
+        await loadData('jp-ch3.js');
+      }
+    }
+    if(page === 'listening'){
+      if(!loadedScripts['videos.js']) await loadData('videos.js');
+      if(!loadedScripts['listening-quizzes.js']) await loadData('listening-quizzes.js');
+    }
+    if(page === 'vocab'){
+      if(!loadedScripts['vocab.js']) await loadData('vocab.js');
+    }
+  }catch(e){ console.error(e); }
+}
+
+// === PWA INSTALL ===
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('installBtn').style.display = 'block';
+});
+function installApp(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(r=>{
+      if(r.outcome==='accepted') document.getElementById('installBtn').style.display='none';
+      deferredPrompt=null;
+    });
+  }
+}
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// === PANDA IMAGES ===
+// Uses actual hand-drawn panda images for each growth stage
+function getPandaStage(){ if(XP<200)return 0;if(XP<500)return 1;if(XP<1000)return 2;if(XP<2000)return 3;return 4; }
+const PANDA_NAMES=['Baby Panda','Cub Panda','Teen Panda','Adult Panda','Wise Monarch'];
+const PANDA_JP=['パンダの赤ちゃん','成長パンダ','強いパンダ','賢いパンダ','ネイティブパンダ'];
+const PANDA_KR=['아기 판다','성장 판다','강한 판다','현명한 판다','원어민 판다'];
+const PANDA_IMGS=['img/panda-0-baby.jpg','img/panda-1-cub.jpg','img/panda-2-teen.jpg','img/panda-3-adult.jpg','img/panda-4-master.jpg'];
+
+function pandaSVG(stage,size){
+  size=size||140;
+  const img=PANDA_IMGS[stage]||PANDA_IMGS[0];
+  return `<img src="${img}" alt="${PANDA_NAMES[stage]}" width="${size}" height="${size}" style="object-fit:contain;border-radius:12px">`;
+}
+
+// === TTS ===
+function speak(t,l){const c=t.replace(/<[^>]*>/g,'').replace(/\([^)]*\)/g,'').trim();if(!c)return;const u=new SpeechSynthesisUtterance(c);u.lang=l||(LANG==='kr'?'ko-KR':'ja-JP');u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u);}
+function speakAt(t,r,l){const c=t.replace(/<[^>]*>/g,'').replace(/\([^)]*\)/g,'').trim();if(!c)return;const u=new SpeechSynthesisUtterance(c);u.lang=l||(LANG==='kr'?'ko-KR':'ja-JP');u.rate=r||.85;speechSynthesis.cancel();speechSynthesis.speak(u);}
+
+// === LANGUAGE TOGGLE ===
+function setLang(l){LANG=l;localStorage.setItem('hp_lang',l);document.getElementById('krBtn').className='lang-btn'+(l==='kr'?' active-kr':'');document.getElementById('jpBtn').className='lang-btn'+(l==='jp'?' active-jp':'');showPage(currentPage);}
+
+// === NAV ===
+async function showPage(page){
+  currentPage=page;currentLesson=null;
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const navEl=document.getElementById('nav-'+page);if(navEl)navEl.classList.add('active');
+  const m=document.getElementById('mainContent');
+  m.innerHTML='<div class="loading-spinner">Loading...</div>';
+  await ensureData(page);
+  renderPage(page);
+  m.scrollTop=0;
+}
+function renderPage(p){
+  const m=document.getElementById('mainContent');
+  switch(p){
+    case'home':m.innerHTML=renderHome();break;
+    case'practice':m.innerHTML=renderPractice();break;
+    case'listening':m.innerHTML=renderListening();break;
+    case'vocab':m.innerHTML=renderVocab();break;
+    case'srs':m.innerHTML=renderSRS();break;
+    default:m.innerHTML=renderHome();
+  }
+}
+function addXP(n){XP+=n;localStorage.setItem('hp_xp',XP);}
+function buildYouTube(id){return`<div class="yt-container"><iframe src="https://www.youtube.com/embed/${id}?rel=0&modestbranding=1" allowfullscreen allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture"></iframe></div>`;}
+
+// === QUIZ ===
+function quizOpts(opts,correct){return opts.map(o=>`<div class="quiz-opt" onclick="checkQuiz(this,'${o.replace(/'/g,"\\'")}','${correct.replace(/'/g,"\\'")}')">${o}</div>`).join('');}
+function checkQuiz(el,chosen,correct){const p=el.parentElement;if(p.querySelector('.correct,.wrong'))return;p.querySelectorAll('.quiz-opt').forEach(o=>{if(o.textContent===correct||o.textContent.includes(correct))o.classList.add('correct');else if(o===el&&chosen!==correct)o.classList.add('wrong');});if(chosen===correct)addXP(3);}
+
+// === SENTENCE BUILDER ===
+function buildSentenceBuilder(cid,exercises){
+  setTimeout(()=>{
+    const el=document.getElementById(cid);if(!el)return;
+    SB_DATA[cid]=exercises;let h='';
+    exercises.forEach((ex,i)=>{
+      const sh=[...ex.words].sort(()=>Math.random()-.5);
+      const sid=cid+'-s-'+i,bid=cid+'-b-'+i;
+      h+=`<div class="sb-container"><div class="sb-prompt">${ex.prompt}</div><div class="sb-slots" id="${sid}"></div><div class="sb-bank" id="${bid}">${sh.map(w=>`<div class="sb-word in-bank" onclick="sbToggle(this,'${sid}','${bid}')">${w}</div>`).join('')}</div><button class="sb-check" onclick="sbCheck('${cid}',${i},'${sid}')">Check ✓</button><div id="${cid}-r-${i}"></div></div>`;
+    });
+    el.innerHTML=h;
+  },50);
+}
+function sbToggle(w,sid,bid){const s=document.getElementById(sid),b=document.getElementById(bid);if(w.classList.contains('in-bank')){w.classList.remove('in-bank');w.classList.add('in-slot');s.appendChild(w);}else{w.classList.remove('in-slot');w.classList.add('in-bank');b.appendChild(w);}}
+function sbCheck(cid,idx,sid){const s=document.getElementById(sid),words=[...s.querySelectorAll('.sb-word')].map(w=>w.textContent),correct=SB_DATA[cid][idx].answer,r=document.getElementById(cid+'-r-'+idx);if(words.join(' ')===correct.join(' ')){r.innerHTML=`<div class="sb-result correct">✅ Correct! ${SB_DATA[cid][idx].translation||''}</div>`;addXP(5);}else{r.innerHTML=`<div class="sb-result wrong">❌ Try again! Correct: ${correct.join(' ')}</div>`;}}
+
+// === CLOZE ===
+function buildCloze(cid,exercises){
+  setTimeout(()=>{
+    const el=document.getElementById(cid);if(!el)return;
+    CZ_DATA[cid]=exercises;let h='';
+    exercises.forEach((ex,i)=>{
+      let t=ex.text;
+      ex.blanks.forEach((b,bi)=>{const bid=cid+'-b-'+i+'-'+bi;t=t.replace('___',`<span class="cloze-blank" id="${bid}" data-answer="${b}">?</span>`);});
+      const opts=[...ex.blanks,...(ex.distractors||[])].sort(()=>Math.random()-.5);
+      h+=`<div class="card" style="margin-bottom:10px"><div class="cloze-text">${t}</div><div class="cloze-options">${opts.map(o=>`<div class="cloze-opt" onclick="czFill(this,'${cid}',${i})">${o}</div>`).join('')}</div><button class="sb-check" onclick="czCheck('${cid}',${i})" style="margin-top:8px">Check ✓</button><div id="${cid}-cr-${i}"></div></div>`;
+    });
+    el.innerHTML=h;
+  },50);
+}
+function czFill(opt,cid,idx){if(opt.classList.contains('used'))return;const blanks=opt.closest('.card').querySelectorAll('.cloze-blank');let target=null;blanks.forEach(b=>{if(!target&&b.innerHTML==='?')target=b;});if(!target)return;target.innerHTML=opt.textContent;target.classList.add('filled');opt.classList.add('used');}
+function czCheck(cid,idx){const ex=CZ_DATA[cid][idx],r=document.getElementById(cid+'-cr-'+idx);let ok=true;ex.blanks.forEach((b,bi)=>{const el=document.getElementById(cid+'-b-'+idx+'-'+bi);if(el){if(el.innerHTML===b)el.classList.add('correct-blank');else{el.classList.add('wrong-blank');ok=false;}}});r.innerHTML=ok?`<div class="sb-result correct">✅ Perfect!</div>`:`<div class="sb-result wrong">❌ Correct: ${ex.blanks.join(', ')}</div>`;if(ok)addXP(5);}
+
+// === CANVAS ===
+function initCanvas(){const c=document.getElementById('writeCanvas');if(!c)return;const ctx=c.getContext('2d');c.width=c.offsetWidth*2;c.height=c.offsetHeight*2;ctx.scale(2,2);ctx.strokeStyle='#c084fc';ctx.lineWidth=3;ctx.lineCap='round';let d=false;const gp=e=>{const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return{x:t.clientX-r.left,y:t.clientY-r.top};};c.addEventListener('mousedown',e=>{d=true;const p=gp(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});c.addEventListener('mousemove',e=>{if(!d)return;const p=gp(e);ctx.lineTo(p.x,p.y);ctx.stroke()});c.addEventListener('mouseup',()=>d=false);c.addEventListener('touchstart',e=>{e.preventDefault();d=true;const p=gp(e);ctx.beginPath();ctx.moveTo(p.x,p.y)},{passive:false});c.addEventListener('touchmove',e=>{e.preventDefault();if(!d)return;const p=gp(e);ctx.lineTo(p.x,p.y);ctx.stroke()},{passive:false});c.addEventListener('touchend',()=>d=false);}
+function clearCanvas(){const c=document.getElementById('writeCanvas');if(!c)return;c.getContext('2d').clearRect(0,0,c.width/2,c.height/2);}
+
+// === RENDER HOME ===
+function renderHome(){
+  const stage=getPandaStage(),ch=LANG==='kr'?HP.krChapters:HP.jpChapters;
+  const nxt=[200,500,1000,2000,99999][stage],prv=[0,200,500,1000,2000][stage];
+  const pct=Math.min(100,((XP-prv)/(nxt-prv))*100);
+  let h=`<div class="page active"><div class="panda-home">${pandaSVG(stage)}<div class="panda-level">${LANG==='kr'?PANDA_KR[stage]:PANDA_JP[stage]}</div><div class="panda-xp">${PANDA_NAMES[stage]} (${XP} XP)</div><div class="xp-bar"><div class="xp-fill" style="width:${pct}%"></div></div></div>`;
+  h+=`<div class="stat-grid"><div class="stat-card"><div class="stat-num" style="color:var(--accent4)">${completedLessons.length}</div><div class="stat-label">Lessons Done</div></div><div class="stat-card"><div class="stat-num" style="color:var(--accent2)">${srsCards.length}</div><div class="stat-label">SRS Cards</div></div><div class="stat-card"><div class="stat-num" style="color:var(--kr)">${XP}</div><div class="stat-label">Total XP</div></div><div class="stat-card"><div class="stat-num" style="color:var(--accent3)">${stage+1}/5</div><div class="stat-label">Panda Stage</div></div></div>`;
+  h+=`<div style="margin-top:20px"><div class="section-title">📚 ${LANG==='kr'?'Korean':'Japanese'} Chapters</div>`;
+  ch.forEach(c=>{h+=`<div class="chapter-card" onclick="openChapter('${c.id}')"><div class="ch-icon" style="background:${c.color}20;color:${c.color}">${c.icon}</div><div class="ch-info"><div class="ch-title">${c.title}</div><div class="ch-sub">${c.sub} · ${c.topics.length} topics</div></div><div class="ch-arrow">›</div></div>`;});
+  h+='</div></div>';return h;
+}
+function openChapter(chId){
+  const ch=(LANG==='kr'?HP.krChapters:HP.jpChapters).find(c=>c.id===chId);if(!ch)return;
+  const m=document.getElementById('mainContent');
+  let h=`<div class="page active"><div class="lesson-header"><button class="back-btn" onclick="showPage('home')">←</button><div class="lesson-title">${ch.title}</div></div>`;
+  ch.topics.forEach((t,i)=>{const done=completedLessons.includes(t.id);h+=`<div class="chapter-card" onclick="openLesson('${chId}',${i})"><div class="ch-icon" style="background:${done?'var(--accent4)':'var(--bg4)'};color:${done?'#1a1a2e':'var(--text2)'};font-size:16px">${done?'✓':i+1}</div><div class="ch-info"><div class="ch-title">${t.title}</div><div class="ch-sub">${t.steps.length} steps</div></div><div class="ch-arrow">›</div></div>`;});
+  h+='</div>';m.innerHTML=h;m.scrollTop=0;
+}
+function openLesson(chId,ti){
+  const ch=(LANG==='kr'?HP.krChapters:HP.jpChapters).find(c=>c.id===chId);if(!ch)return;
+  currentLesson={ch,topic:ch.topics[ti],chId,topicIdx:ti};currentStep=0;renderLesson();
+}
+function renderLesson(){
+  if(!currentLesson)return;const{ch,topic}=currentLesson,m=document.getElementById('mainContent');
+  let dots=topic.steps.map((_,i)=>`<div class="step-dot${i===currentStep?' active':i<currentStep?' done':''}"></div>`).join('');
+  m.innerHTML=`<div class="page active"><div class="lesson-header"><button class="back-btn" onclick="openChapter('${currentLesson.chId}')">←</button><div class="lesson-title">${topic.title}</div><div class="step-indicator">${currentStep+1}/${topic.steps.length}</div></div><div class="step-dots">${dots}</div><div class="lesson-content">${topic.steps[currentStep]}</div><div class="lesson-nav">${currentStep>0?'<button class="btn-prev" onclick="lessonPrev()">← Previous</button>':''}${currentStep<topic.steps.length-1?'<button class="btn-next" onclick="lessonNext()">Next →</button>':`<button class="btn-next" onclick="completeLesson()">Complete ✓</button>`}</div></div>`;
+  m.scrollTop=0;
+  setTimeout(()=>{initCanvas();if(typeof initDynamic==='function')initDynamic();},100);
+}
+function lessonNext(){if(currentLesson&&currentStep<currentLesson.topic.steps.length-1){currentStep++;renderLesson();}}
+function lessonPrev(){if(currentStep>0){currentStep--;renderLesson();}}
+function completeLesson(){if(currentLesson){const id=currentLesson.topic.id;if(!completedLessons.includes(id)){completedLessons.push(id);localStorage.setItem('hp_completed',JSON.stringify(completedLessons));addXP(30);}openChapter(currentLesson.chId);}}
+
+// === RENDER PRACTICE ===
+function renderPractice(){
+  const kr=LANG==='kr';
+  return`<div class="page active"><div class="section-title" style="margin-bottom:16px">🏋️ Practice Mode</div>
+  <div class="card" onclick="openPracticeSB()" style="cursor:pointer"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:28px">🔨</div><div><div style="font-weight:700">Sentence Builder</div><div style="font-size:12px;color:var(--text2)">Build natural ${kr?'Korean':'Japanese'} sentences</div></div></div></div>
+  <div class="card" onclick="openPracticeCloze()" style="cursor:pointer"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:28px">🧩</div><div><div style="font-weight:700">Cloze Exercises</div><div style="font-size:12px;color:var(--text2)">Fill in the blanks from real conversations</div></div></div></div>
+  <div class="card" onclick="openPracticeShadow()" style="cursor:pointer"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:28px">🎙️</div><div><div style="font-weight:700">Shadowing Trainer</div><div style="font-size:12px;color:var(--text2)">Repeat after native speed — the #1 technique</div></div></div></div>
+  <div class="card" onclick="openPracticeWrite()" style="cursor:pointer"><div style="display:flex;align-items:center;gap:12px"><div style="font-size:28px">✍️</div><div><div style="font-weight:700">Writing Practice</div><div style="font-size:12px;color:var(--text2)">Practice ${kr?'Hangul':'Hiragana & Katakana'} strokes</div></div></div></div></div>`;
+}
+function openPracticeSB(){
+  const m=document.getElementById('mainContent'),kr=LANG==='kr';
+  const ex=kr?[
+    {prompt:'Build: "I like Korean food"',words:['좋아해요','한국','음식을','저는'],answer:['저는','한국','음식을','좋아해요'],translation:'I like Korean food'},
+    {prompt:'Build: "Where is the bathroom?"',words:['어디예요?','화장실이'],answer:['화장실이','어디예요?'],translation:'Where is the bathroom?'},
+    {prompt:'Build: "This is delicious!"',words:['맛있어요!','이거'],answer:['이거','맛있어요!'],translation:'This is delicious!'},
+    {prompt:'Build: "I want to go to Seoul"',words:['가고 싶어요','서울에','저는'],answer:['저는','서울에','가고 싶어요']},
+    {prompt:'Build: "What is this?"',words:['뭐예요?','이게'],answer:['이게','뭐예요?']}
+  ]:[
+    {prompt:'Build: "I eat sushi"',words:['食べます','寿司を','私は'],answer:['私は','寿司を','食べます'],translation:'I eat sushi'},
+    {prompt:'Build: "Where is the station?"',words:['どこですか？','駅は'],answer:['駅は','どこですか？']},
+    {prompt:'Build: "This is delicious!"',words:['おいしいです！','これは'],answer:['これは','おいしいです！']},
+    {prompt:'Build: "I study Japanese every day"',words:['日本語を','毎日','勉強します'],answer:['毎日','日本語を','勉強します']},
+    {prompt:'Build: "What is your name?"',words:['ですか？','お名前は','何'],answer:['お名前は','何','ですか？']}
+  ];
+  m.innerHTML=`<div class="page active"><div class="lesson-header"><button class="back-btn" onclick="showPage('practice')">←</button><div class="lesson-title">Sentence Builder</div></div><div id="p-sb"></div></div>`;
+  buildSentenceBuilder('p-sb',ex);m.scrollTop=0;
+}
+function openPracticeCloze(){
+  const m=document.getElementById('mainContent'),kr=LANG==='kr';
+  const ex=kr?[
+    {text:'A: 이거 ___? B: 오천 원이에요.',blanks:['얼마예요'],distractors:['뭐예요','어디예요']},
+    {text:'저는 ___를 좋아해요.',blanks:['커피'],distractors:['물','밥']},
+    {text:'___ 어디예요?',blanks:['화장실이'],distractors:['학교가','식당이']},
+    {text:'오늘 날씨가 ___.',blanks:['좋아요'],distractors:['나빠요','추워요']}
+  ]:[
+    {text:'すみません、___をお願いします。',blanks:['お水'],distractors:['お茶','ビール']},
+    {text:'___は学生です。',blanks:['私'],distractors:['彼','先生']},
+    {text:'日本語が___ですか？',blanks:['分かります'],distractors:['話します','書きます']},
+    {text:'これは___です。',blanks:['おいしい'],distractors:['まずい','大きい']}
+  ];
+  m.innerHTML=`<div class="page active"><div class="lesson-header"><button class="back-btn" onclick="showPage('practice')">←</button><div class="lesson-title">Cloze Exercises</div></div><div id="p-cz"></div></div>`;
+  buildCloze('p-cz',ex);m.scrollTop=0;
+}
+function openPracticeShadow(){
+  const m=document.getElementById('mainContent'),kr=LANG==='kr',lc=kr?'ko-KR':'ja-JP',tc=kr?'kr-text':'jp-text';
+  const ph=kr?[
+    {t:'오늘 뭐 먹을까?',r:'oneul mwo meogeulkka?',e:'What should we eat today?'},
+    {t:'이거 정말 맛있다!',r:'igeo jeongmal masitda!',e:'This is really delicious!'},
+    {t:'내일 시간 있어요?',r:'naeil sigan isseoyo?',e:'Do you have time tomorrow?'},
+    {t:'한국어 잘하시네요!',r:'hangugeo jalhashineyo!',e:'You speak Korean well!'},
+    {t:'어디 가는 거예요?',r:'eodi ganeun geoyeyo?',e:'Where are you going?'}
+  ]:[
+    {t:'今日は何を食べますか？',r:'kyou wa nani wo tabemasu ka?',e:'What will you eat today?'},
+    {t:'これ、めっちゃ美味しい！',r:'kore, meccha oishii!',e:'This is super delicious!'},
+    {t:'明日、時間ありますか？',r:'ashita, jikan arimasu ka?',e:'Do you have time tomorrow?'},
+    {t:'日本語上手ですね！',r:'nihongo jouzu desu ne!',e:'Your Japanese is great!'},
+    {t:'どこに行くんですか？',r:'doko ni ikun desu ka?',e:'Where are you going?'}
+  ];
+  m.innerHTML=`<div class="page active"><div class="lesson-header"><button class="back-btn" onclick="showPage('practice')">←</button><div class="lesson-title">Shadowing Trainer</div></div><div class="tip-box tip-purple" style="margin-bottom:12px"><strong>How to Shadow:</strong> Listen → Repeat immediately → Increase speed gradually. Do each phrase 5+ times!</div>${ph.map(p=>`<div class="shadow-card"><div class="shadow-text ${tc}">${p.t}</div><div class="shadow-roman">${p.r}</div><div class="shadow-eng">${p.e}</div><div class="shadow-speeds"><button class="speed-btn" onclick="speakAt('${p.t}',0.6,'${lc}')">🐢 0.6×</button><button class="speed-btn" onclick="speakAt('${p.t}',0.85,'${lc}')">🚶 0.85×</button><button class="speed-btn" onclick="speakAt('${p.t}',1.0,'${lc}')">🏃 1.0×</button><button class="speed-btn" onclick="speakAt('${p.t}',1.3,'${lc}')">⚡ 1.3×</button></div></div>`).join('')}</div>`;
+  m.scrollTop=0;
+}
+function openPracticeWrite(){
+  const m=document.getElementById('mainContent'),kr=LANG==='kr',lc=kr?'ko-KR':'ja-JP',tc=kr?'kr-text':'jp-text';
+  const chars=kr?['가','나','다','라','마','바','사','아','자','하']:['あ','い','う','え','お','か','き','く','け','こ'];
+  m.innerHTML=`<div class="page active"><div class="lesson-header"><button class="back-btn" onclick="showPage('practice')">←</button><div class="lesson-title">Writing Practice</div></div><div class="card"><p style="font-size:13px;color:var(--text2);margin-bottom:10px">Tap any character to hear it, then practice writing:</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px">${chars.map(c=>`<div style="background:var(--bg3);width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;cursor:pointer" class="${tc}" onclick="speak('${c}','${lc}')">${c}</div>`).join('')}</div><canvas class="write-canvas" id="writeCanvas"></canvas><button class="listen-btn" onclick="clearCanvas()" style="margin-top:8px;width:100%;justify-content:center">🗑️ Clear</button></div></div>`;
+  m.scrollTop=0;setTimeout(initCanvas,100);
+}
+
+// === RENDER LISTENING (v8 — interactive quiz redesign) ===
+// Japanese uses new quiz format. Korean temporarily uses legacy card view (quizzes coming next session).
+let LQ_STATE = null; // {quizId, qIndex, correct, answered, shuffled}
+
+function renderListening(){
+  const kr=LANG==='kr',V=HP.videos;
+  if(!V||!V.kr_reallife)return'<div class="page active"><div class="loading-spinner">Loading videos...</div></div>';
+  if(kr) return renderListeningLegacyKR();
+  return renderListeningHub('jp');
+}
+function renderListeningHub(lang){
+  const quizzes = (HP.listeningQuizzes && HP.listeningQuizzes[lang]) || [];
+  let h = `<div class="page active"><div class="section-title" style="margin-bottom:12px">🎧 Listening Lab</div><div class="tip-box tip-purple" style="margin-bottom:16px"><strong>New Interactive Quizzes:</strong> Watch a clip, then answer questions to test comprehension. Train your ear like a native!</div>`;
+  if(!quizzes.length){
+    h += `<div class="card" style="text-align:center;padding:32px"><div style="font-size:40px;margin-bottom:8px">🎬</div><div style="font-weight:700">No quizzes yet for this language</div><div style="font-size:13px;color:var(--text2);margin-top:4px">Coming soon!</div></div></div>`;
+    return h;
+  }
+  h += `<div class="lq-hub">`;
+  quizzes.forEach(q=>{
+    const prog = lqProgress[q.id];
+    const bestPct = prog ? Math.round((prog.best/q.questions.length)*100) : null;
+    const metaParts = [`${q.questions.length} questions`, q.level];
+    if(bestPct !== null) metaParts.push(`Best: ${bestPct}%`);
+    h += `<div class="lq-card" onclick="startListeningQuiz('${lang}','${q.id}')">
+      <div class="lq-card-icon">${q.theme.split(' ')[0]}</div>
+      <div class="lq-card-info">
+        <div class="lq-card-title">${q.title}</div>
+        <div class="lq-card-sub">${q.description}</div>
+        <div class="lq-card-meta">${metaParts.map(m=>`<span>${m}</span>`).join('·&nbsp;')}</div>
+      </div>
+      <div class="ch-arrow">›</div>
+    </div>`;
+  });
+  h += `</div></div>`;
+  return h;
+}
+function startListeningQuiz(lang, quizId){
+  const quiz = (HP.listeningQuizzes[lang]||[]).find(q=>q.id===quizId);
+  if(!quiz) return;
+  // Shuffle options per question for replayability (deep copy)
+  const shuffled = quiz.questions.map(q => {
+    const opts = [...q.options].sort(()=>Math.random()-.5);
+    return {...q, shuffledOptions: opts};
+  });
+  LQ_STATE = {lang, quizId, qIndex:0, correct:0, answered:false, questions:shuffled, quiz};
+  renderLQQuestion();
+}
+function renderLQQuestion(){
+  if(!LQ_STATE) return;
+  const {quiz, questions, qIndex, correct} = LQ_STATE;
+  const q = questions[qIndex];
+  const progress = ((qIndex) / questions.length) * 100;
+  const m = document.getElementById('mainContent');
+  m.innerHTML = `<div class="page active">
+    <div class="lesson-header">
+      <button class="back-btn" onclick="exitListeningQuiz()">←</button>
+      <div class="lesson-title">${quiz.title}</div>
+      <div class="step-indicator">${qIndex+1}/${questions.length}</div>
+    </div>
+    <div class="lq-player">
+      <div class="lq-progress">
+        <span>${correct} correct</span>
+        <div class="lq-progress-bar"><div class="lq-progress-fill" style="width:${progress}%"></div></div>
+      </div>
+      <div class="lq-video">
+        <iframe src="${quiz.video_url}" allowfullscreen allow="accelerometer;autoplay;clipboard-write;encrypted-media;gyroscope;picture-in-picture"></iframe>
+      </div>
+      <div class="lq-question">${q.question}</div>
+      <div class="lq-options" id="lqOptions">
+        ${q.shuffledOptions.map((opt,i)=>`<div class="lq-option" data-opt="${i}" onclick="answerLQ(${i})"><div class="lq-option-letter">${String.fromCharCode(65+i)}</div><div>${opt.replace(/"/g,'&quot;')}</div></div>`).join('')}
+      </div>
+      <div id="lqFeedback"></div>
+      <div class="lq-actions">
+        <button class="lq-hint-btn" onclick="showLQHint()">💡 Hint</button>
+        <button class="lq-next-btn" id="lqNextBtn" onclick="nextLQ()" style="display:none">${qIndex < questions.length-1 ? 'Next →' : 'Finish ✓'}</button>
+      </div>
+      <div id="lqHintBox"></div>
+    </div>
+  </div>`;
+  document.getElementById('mainContent').scrollTop = 0;
+}
+function answerLQ(optIdx){
+  if(!LQ_STATE || LQ_STATE.answered) return;
+  const q = LQ_STATE.questions[LQ_STATE.qIndex];
+  const chosen = q.shuffledOptions[optIdx];
+  const isCorrect = chosen === q.correct_answer;
+  LQ_STATE.answered = true;
+  if(isCorrect){ LQ_STATE.correct++; addXP(4); }
+  // Mark options
+  const opts = document.querySelectorAll('.lq-option');
+  opts.forEach((el,i)=>{
+    const o = q.shuffledOptions[i];
+    if(o === q.correct_answer) el.classList.add('correct');
+    else if(i === optIdx) el.classList.add('wrong');
+    else el.classList.add('disabled');
+  });
+  // Feedback
+  const fb = document.getElementById('lqFeedback');
+  if(fb){
+    fb.className = 'lq-feedback ' + (isCorrect?'correct':'wrong');
+    fb.innerHTML = isCorrect
+      ? `✅ <strong>Correct!</strong> +4 XP`
+      : `❌ <strong>Not quite.</strong> The answer was: <em>${q.correct_answer.replace(/"/g,'&quot;')}</em>`;
+  }
+  const nb = document.getElementById('lqNextBtn');
+  if(nb) nb.style.display = 'block';
+}
+function showLQHint(){
+  if(!LQ_STATE) return;
+  const q = LQ_STATE.questions[LQ_STATE.qIndex];
+  const box = document.getElementById('lqHintBox');
+  if(box) box.innerHTML = `<div class="lq-hint-box">💡 ${q.hint}</div>`;
+}
+function nextLQ(){
+  if(!LQ_STATE) return;
+  LQ_STATE.qIndex++;
+  LQ_STATE.answered = false;
+  if(LQ_STATE.qIndex >= LQ_STATE.questions.length){
+    finishLQ();
+  } else {
+    renderLQQuestion();
+  }
+}
+function finishLQ(){
+  if(!LQ_STATE) return;
+  const {quiz, correct, questions, quizId} = LQ_STATE;
+  const total = questions.length;
+  const pct = correct/total;
+  // Save progress
+  const prev = lqProgress[quizId] || {best:0, attempts:0};
+  lqProgress[quizId] = {best: Math.max(prev.best, correct), attempts: prev.attempts+1};
+  localStorage.setItem('hp_lq_progress', JSON.stringify(lqProgress));
+  addXP(correct * 2); // Completion bonus
+  // Star rating
+  const stars = pct >= 0.9 ? 3 : pct >= 0.7 ? 2 : pct >= 0.5 ? 1 : 0;
+  const starHTML = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+  const emoji = pct >= 0.9 ? '🎉' : pct >= 0.7 ? '🌟' : pct >= 0.5 ? '👍' : '💪';
+  const msg = pct >= 0.9 ? 'Excellent work!' : pct >= 0.7 ? 'Great job!' : pct >= 0.5 ? 'Nice effort!' : 'Keep practicing!';
+  const m = document.getElementById('mainContent');
+  m.innerHTML = `<div class="page active">
+    <div class="lesson-header">
+      <button class="back-btn" onclick="exitListeningQuiz()">←</button>
+      <div class="lesson-title">${quiz.title}</div>
+    </div>
+    <div class="card">
+      <div class="lq-complete">
+        <div class="lq-complete-emoji">${emoji}</div>
+        <div class="lq-complete-title">${msg}</div>
+        <div class="lq-complete-stars">${starHTML}</div>
+        <div class="lq-complete-score">${correct} / ${total} correct · +${correct*2} bonus XP</div>
+        <div class="lq-complete-actions">
+          <button class="lq-retry" onclick="startListeningQuiz('${LQ_STATE.lang}','${quizId}')">🔄 Try Again</button>
+          <button class="lq-back" onclick="exitListeningQuiz()">Back to Lab</button>
+        </div>
+      </div>
+    </div>
+  </div>`;
+  m.scrollTop = 0;
+}
+function exitListeningQuiz(){
+  LQ_STATE = null;
+  showPage('listening');
+}
+
+// Legacy KR listening view (temporary — will be replaced with quizzes next session)
+function renderListeningLegacyKR(){
+  const V=HP.videos;
+  let h=`<div class="page active"><div class="section-title" style="margin-bottom:16px">🎧 Listening Lab</div><div class="tip-box tip-purple" style="margin-bottom:16px"><strong>How to use:</strong> Watch without subtitles → Rewatch with subtitles → Note new words → Practice in Shadowing Trainer!<br><em style="font-size:11px;color:var(--text2)">Interactive quiz format coming to Korean next update.</em></div>`;
+  h+=vidSec('🍜 Real-Life Korean','Beginner-Intermediate',V.kr_reallife);
+  h+=vidSec('📺 K-Drama & Variety Show','Intermediate',[...V.kr_drama_variety,...V.kr_intermediate]);
+  h+=vidSec('🗣️ Korean Dialects (사투리)','Intermediate-Advanced',V.kr_dialect);
+  h+=vidSec('🔥 Advanced & Native Speed','Advanced',V.kr_advanced);
+  h+=vidSec('⚡ Quick Tips (Shorts)','All Levels',V.shorts_kr);
+  h+='</div>';return h;
+}
+function vidSec(title,level,vids){
+  if(!vids||!vids.length)return'';
+  const bc=level.includes('Beginner')?'badge-beginner':level.includes('Advanced')?'badge-advanced':'badge-intermediate';
+  let h=`<div style="margin-bottom:20px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="font-size:15px;font-weight:800">${title}</span><span class="badge ${bc}">${level}</span></div>`;
+  vids.forEach(v=>{h+=`<div class="video-card" onclick="playVid('${v.id}','${v.title.replace(/'/g,"\\'")}')"><div class="video-thumb"><img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" onerror="this.parentElement.textContent='▶️'" alt=""></div><div class="video-info"><div class="video-title">${v.title}</div><div class="video-meta">Tap to watch · ${v.level}</div></div><div class="video-play">▶</div></div>`;});
+  h+='</div>';return h;
+}
+function playVid(id,title){
+  const m=document.getElementById('mainContent');
+  m.innerHTML=`<div class="page active"><div class="lesson-header"><button class="back-btn" onclick="showPage('listening')">←</button><div class="lesson-title">${title}</div></div>${buildYouTube(id)}<div class="tip-box tip-green" style="margin-top:12px"><strong>Study Method:</strong><br>1️⃣ Watch once without subtitles<br>2️⃣ Watch again with subtitles<br>3️⃣ Note 3-5 new words<br>4️⃣ Practice in Shadowing Trainer</div></div>`;
+  m.scrollTop=0;
+}
+
+// === RENDER VOCAB ===
+function renderVocab(){
+  const data=LANG==='kr'?HP.vocab.kr:HP.vocab.jp;
+  if(!data||!Object.keys(data).length)return'<div class="page active"><div class="loading-spinner">Loading vocabulary...</div></div>';
+  let h=`<div class="page active"><div class="section-title" style="margin-bottom:16px">📖 Vocabulary</div><div class="tip-box tip-purple" style="margin-bottom:16px"><strong>Flashcard Mode:</strong> Tap any category to study with flashcards!</div><div class="vcat-grid">`;
+  Object.entries(data).forEach(([name,cat])=>{h+=`<div class="vcat-item" onclick="openFC('${name.replace(/'/g,"\\'")}')"><div class="vcat-icon">${cat.icon}</div><div class="vcat-name">${name}</div><div class="vcat-count">${cat.words.length} words</div></div>`;});
+  h+='</div></div>';return h;
+}
+function openFC(catName){
+  const data=LANG==='kr'?HP.vocab.kr:HP.vocab.jp,cat=data[catName];if(!cat)return;
+  fcDeck=[...cat.words].sort(()=>Math.random()-.5);fcIndex=0;fcFlipped=false;renderFC(catName);
+}
+function renderFC(cn){
+  const m=document.getElementById('mainContent');
+  if(fcIndex>=fcDeck.length){m.innerHTML=`<div class="page active"><div class="lesson-header"><button class="back-btn" onclick="showPage('vocab')">←</button><div class="lesson-title">${cn}</div></div><div class="card" style="text-align:center;padding:40px"><div style="font-size:48px;margin-bottom:12px">🎉</div><div style="font-size:18px;font-weight:700">All cards reviewed!</div><button class="btn-next" onclick="openFC('${cn.replace(/'/g,"\\'")}')" style="margin-top:16px;width:auto;padding:12px 24px">Study Again 🔄</button></div></div>`;return;}
+  const c=fcDeck[fcIndex],lc=LANG==='kr'?'ko-KR':'ja-JP',tc=LANG==='kr'?'kr-text':'jp-text';
+  m.innerHTML=`<div class="page active"><div class="lesson-header"><button class="back-btn" onclick="showPage('vocab')">←</button><div class="lesson-title">${cn}</div><div class="step-indicator">${fcIndex+1}/${fcDeck.length}</div></div><div class="fc-container" onclick="fcFlip()"><div class="fc-card" id="fcCard"><div class="fc-front"><div class="fc-word ${tc}">${c.w}</div><div class="fc-reading">${c.r}</div><button class="listen-btn" onclick="event.stopPropagation();speak('${c.w}','${lc}')" style="margin-top:12px">🔊 Listen</button><div style="font-size:11px;color:var(--text3);margin-top:12px">Tap to flip</div></div><div class="fc-back"><div class="fc-meaning">${c.m}</div><div class="fc-word ${tc}" style="font-size:20px;margin-top:8px">${c.w}</div></div></div></div><div class="fc-nav"><button class="fc-hard" onclick="fcRate('hard','${cn.replace(/'/g,"\\'")}')">Hard 😰</button><button class="fc-skip" onclick="fcRate('ok','${cn.replace(/'/g,"\\'")}')">Okay 🤔</button><button class="fc-easy" onclick="fcRate('easy','${cn.replace(/'/g,"\\'")}')">Easy 😎</button></div></div>`;
+  m.scrollTop=0;
+}
+function fcFlip(){const c=document.getElementById('fcCard');if(c)c.classList.toggle('flipped');fcFlipped=!fcFlipped;}
+function fcRate(r,cn){if(r==='easy')addXP(2);else if(r==='ok')addXP(1);fcIndex++;fcFlipped=false;renderFC(cn);}
+
+// === RENDER SRS ===
+function renderSRS(){
+  let h=`<div class="page active"><div class="section-title" style="margin-bottom:16px">📦 SRS Review Deck</div>`;
+  if(!srsCards.length){h+=`<div class="card" style="text-align:center;padding:32px"><div style="font-size:40px;margin-bottom:8px">📭</div><div style="font-weight:700">Your SRS deck is empty</div><div style="font-size:13px;color:var(--text2);margin-top:4px">Add words from Vocabulary tab flashcards</div></div>`;}
+  else{srsCards.forEach(c=>{h+=`<div class="card" style="cursor:pointer" onclick="speak('${c.w}','${LANG==='kr'?'ko-KR':'ja-JP'}')"><div style="display:flex;justify-content:space-between;align-items:center"><div><span style="font-size:18px;font-weight:700" class="${LANG==='kr'?'kr-text':'jp-text'}">${c.w}</span><span style="font-size:12px;color:var(--text2);margin-left:8px">${c.r}</span></div><span style="font-size:13px;color:var(--accent4)">${c.m}</span></div></div>`;});}
+  h+='</div>';return h;
+}
+
+// === INIT ===
+// Reapply theme now that the DOM is ready, so the toggle icon renders
+applyTheme(getInitialTheme());
+setLang(LANG);
+</script>
+</body>
+</html>
